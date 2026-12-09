@@ -25,18 +25,25 @@ d_values = compute_d(sample_graph, part_a, part_b)
 unswapped_a = set(part_a)
 unswapped_b = set(part_b)
 
-# calcula el best gain
+best_gain, best_pair = calculate_best_gain(
+    sample_graph, d_values, unswapped_a, unswapped_b)
+
+print(best_gain, best_pair)
+
+a_max, b_max = best_pair
+
+swap_nodes(unswapped_a, a_max, unswapped_b, b_max)
+
+d_values = compute_d(sample_graph, unswapped_a, unswapped_b)
 
 best_gain, best_pair = calculate_best_gain(
     sample_graph, d_values, unswapped_a, unswapped_b)
 
-print(best_gain)
-print(best_pair)
+
+print(best_gain, best_pair)
 
 a_max, b_max = best_pair
 
-unswapped_a.remove(a_max)
-unswapped_b.remove(b_max)
+swap_nodes(unswapped_a, a_max, unswapped_b, b_max)
 
-print(unswapped_a)
-print(unswapped_b)
+print(unswapped_a, unswapped_b)

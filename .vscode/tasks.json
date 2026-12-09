@@ -6,7 +6,7 @@
       "type": "shell",
       "command": "${command:python.interpreterPath}",
       "args": [
-        "${file}"
+        "kl.py"
       ],
       "presentation": {
         "reveal": "never",

@@ -10,6 +10,7 @@ def calculate_cut_cost(graph, part_a, part_b) -> float:
     return cut_weight
 
 
+# es hacer un compute_d con lockeo
 def compute_d(graph, part_a, part_b):
 
     d_values = {}
@@ -52,3 +53,12 @@ def calculate_best_gain(graph, d_values, set_a, set_b):
                 best_pair = (a, b)
 
     return best_gain, best_pair
+
+
+def swap_nodes(unswapped_a, a_max, unswapped_b, b_max):
+
+    unswapped_a.remove(a_max)
+    unswapped_a.add(b_max)
+
+    unswapped_b.remove(b_max)
+    unswapped_b.add(a_max)
