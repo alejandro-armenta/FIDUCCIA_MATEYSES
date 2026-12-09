@@ -9,7 +9,7 @@
         "${file}"
       ],
       "presentation": {
-        "reveal": "always",
+        "reveal": "never",
         "focus": false,
         "panel": "shared",
         "clear": true

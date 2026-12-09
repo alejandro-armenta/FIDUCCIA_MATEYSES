@@ -1,15 +1,4 @@
-
-def calculate_cut_cost(graph, part_a, part_b) -> float:
-
-    cut_weight = 0.0
-
-    for u in part_a:
-        for v, weight in graph.get(u, {}).items():
-            if v in part_b:
-                cut_weight += weight
-
-    return cut_weight
-
+from functions_kl import *
 
 sample_graph = {
     "a": {"b": 1, "e": 1, "f": 1},
@@ -22,42 +11,32 @@ sample_graph = {
     "h": {"c": 1, "d": 1, "g": 1}
 }
 
+# aqui esta harcodeado la parte b
 
 part_a = {"a", "b", "c", "d"}
 part_b = {"e", "f", "g", "h"}
 
 a = calculate_cut_cost(sample_graph, part_a=part_a, part_b=part_b)
 
+# d_values tiene todos los nodos
 
-def compute_d(graph, part_a, part_b):
+d_values = compute_d(sample_graph, part_a, part_b)
 
-    d_values = {}
+unswapped_a = set(part_a)
+unswapped_b = set(part_b)
 
-    for u in part_a:
+# calcula el best gain
 
-        external = sum(w for v, w in graph.get(u, {}).items() if v in part_b)
-        internal = sum(w for v, w in graph.get(u, {}).items() if v in part_a)
+best_gain, best_pair = calculate_best_gain(
+    sample_graph, d_values, unswapped_a, unswapped_b)
 
-        d_values[u] = external - internal
+print(best_gain)
+print(best_pair)
 
-        print(f"D({u})", external - internal)
+a_max, b_max = best_pair
 
-    for u in part_b:
+unswapped_a.remove(a_max)
+unswapped_b.remove(b_max)
 
-        external = sum(w for v, w in graph.get(u, {}).items() if v in part_a)
-        internal = sum(w for v, w in graph.get(u, {}).items() if v in part_b)
-
-        d_values[u] = external - internal
-
-        print(f"D({u})", external - internal)
-
-    return d_values
-
-
-dict = compute_d(sample_graph, part_a, part_b)
-
-for k, v in dict.items():
-    print(k, v)
-
-
-# tienes que encontrar el maximum gain
+print(unswapped_a)
+print(unswapped_b)
