@@ -17,7 +17,7 @@ def calculate_cut_size(graph: Graph, part_a: Set[int], part_b: Set[int]) -> floa
 def compute_d_values(graph: Graph, part_a: Set[int], part_b: Set[int]) -> Dict[int, float]:
     """Computes D_v = E_v - I_v for every vertex in the graph."""
     d_values: Dict[int, float] = {}
-    
+
     for u in part_a:
         external = sum(w for v, w in graph.get(u, {}).items() if v in part_b)
         internal = sum(w for v, w in graph.get(u, {}).items() if v in part_a)
@@ -109,9 +109,11 @@ def kernighan_lin(graph: Graph) -> Tuple[Set[int], Set[int], float]:
                 part_b.add(a_swap)
                 part_b.remove(b_swap)
                 part_a.add(b_swap)
-            print(f"Pass {pass_num}: Committed {best_k + 1} swap(s), cut reduced by {max_cumulative_gain}")
+            print(
+                f"Pass {pass_num}: Committed {best_k + 1} swap(s), cut reduced by {max_cumulative_gain}")
         else:
-            print(f"Pass {pass_num}: No positive gain found (max G_k = {max_cumulative_gain}). Terminating.")
+            print(
+                f"Pass {pass_num}: No positive gain found (max G_k = {max_cumulative_gain}). Terminating.")
             break
 
     final_cut = calculate_cut_size(graph, part_a, part_b)
@@ -141,7 +143,8 @@ if __name__ == "__main__":
         sample_graph[v][u] = w
 
     initial_a, initial_b = {0, 1, 2, 3}, {4, 5, 6, 7}
-    print(f"Initial Cut Size: {calculate_cut_size(sample_graph, initial_a, initial_b)}\n")
+    print(
+        f"Initial Cut Size: {calculate_cut_size(sample_graph, initial_a, initial_b)}\n")
 
     final_a, final_b, final_cut = kernighan_lin(sample_graph)
 
