@@ -11,14 +11,8 @@ sample_graph = {
     "h": {"c": 1, "d": 1, "g": 1}
 }
 
-# aqui esta harcodeado la parte b
+temp = kl(sample_graph)
 
-part_a = {"a", "b", "c", "d"}
-part_b = {"e", "f", "g", "h"}
+final_cut, part_a, part_b = temp.loop()
 
-
-temp = kl(sample_graph, part_a, part_b)
-
-temp.loop()
-
-# temp.__calculate_best_gain()
+print(final_cut, part_a, part_b)

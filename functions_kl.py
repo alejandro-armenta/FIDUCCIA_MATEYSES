@@ -21,9 +21,7 @@ class kl:
 
         self.all_swaps = []
 
-    def __init__(self, graph, part_a, part_b):
-
-        self.initialize_top_bottom(part_a, part_b)
+    def __init__(self, graph):
         self.graph = graph
 
     def __calculate_cut_cost(self):
@@ -101,11 +99,21 @@ class kl:
 
     def loop(self):
 
-        for i in range(2):
+        nodes = list(self.graph.keys())
+
+        if (len(nodes) % 2 != 0):
+            raise ValueError("Graph must have an even number of vertices.")
+
+        mid = len(nodes) // 2
+
+        self.a_original = set(nodes[:mid])
+        self.b_original = set(nodes[mid:])
+
+        print(self.a_original, self.b_original)
+
+        while True:
 
             self.initialize_top_bottom(self.a_original, self.b_original)
-
-            print(self.__calculate_cut_cost())
 
             while (self.b_removed and self.a_removed):
 
@@ -123,12 +131,26 @@ class kl:
                 cumulative_gain += gain
                 cumulative_gain_list.append(cumulative_gain)
 
+            print("cumulative gain list:", cumulative_gain_list)
+
             max_index = np.argmax(cumulative_gain_list)
 
-            for j in range(0, max_index + 1):
+            print("max index:", max_index)
 
-                a, b = self.all_swaps[j]
+            if cumulative_gain_list[max_index] > 1e-9:
 
-                self.swap(self.a_original, a, self.b_original, b)
+                for j in range(0, max_index + 1):
 
-            print(self.a_original, self.b_original)
+                    a, b = self.all_swaps[j]
+
+                    self.swap(self.a_original, a, self.b_original, b)
+
+                print("set:", self.a_original, self.b_original)
+
+            else:
+                print("terminating algorithm", cumulative_gain_list[max_index])
+                break
+
+        final_cut = self.__calculate_cut_cost()
+
+        return final_cut, self.a_original, self.b_original
