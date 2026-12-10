@@ -1,64 +1,80 @@
-def calculate_cut_cost(graph, part_a, part_b) -> float:
+class kl:
 
-    cut_weight = 0.0
+    def __init__(this, graph, part_a, part_b):
 
-    for u in part_a:
-        for v, weight in graph.get(u, {}).items():
-            if v in part_b:
-                cut_weight += weight
+        this.unswapped_a = part_a
+        this.unswapped_b = part_b
 
-    return cut_weight
+        this.removed_a = this.unswapped_a
+        this.removed_b = this.unswapped_b
 
+        this.graph = graph
 
-# es hacer un compute_d con lockeo
-def compute_d(graph, part_a, part_b):
+    def calculate_cut_cost(this):
 
-    d_values = {}
+        cut_weight = 0.0
 
-    for u in part_a:
+        for u in this.unswapped_a:
+            for v, weight in this.graph.get(u, {}).items():
+                if v in this.unswapped_b:
+                    cut_weight += weight
 
-        external = sum(w for v, w in graph.get(u, {}).items() if v in part_b)
-        internal = sum(w for v, w in graph.get(u, {}).items() if v in part_a)
+        return cut_weight
 
-        d_values[u] = external - internal
+    def compute_d(this):
 
-    for u in part_b:
+        d_values = {}
 
-        external = sum(w for v, w in graph.get(u, {}).items() if v in part_a)
-        internal = sum(w for v, w in graph.get(u, {}).items() if v in part_b)
+        for u in this.unswapped_a:
 
-        d_values[u] = external - internal
+            external = sum(w for v, w in this.graph.get(u, {}).items() if v in this.unswapped_b)
+            internal = sum(w for v, w in this.graph.get(u, {}).items() if v in this.unswapped_a)
 
-    return d_values
+            d_values[u] = external - internal
 
+        for u in this.unswapped_b:
 
-def calculate_best_gain(graph, d_values, set_a, set_b):
+            external = sum(w for v, w in this.graph.get(
+                u, {}).items() if v in this.unswapped_a)
+            internal = sum(w for v, w in this.graph.get(
+                u, {}).items() if v in this.unswapped_b)
 
-    best_gain = float("-inf")
-    best_pair = None
+            d_values[u] = external - internal
 
-    for a in set_a:
-        for b in set_b:
+        return d_values
 
-            a_dict = graph.get(a, {})
+    def calculate_best_gain(this, d_values):
 
-            w_ab = a_dict.get(b, 0.0)
+        best_gain = float(
+            "-inf")
+        best_pair = None
 
-            gain = d_values[a] + d_values[b] - 2.0 * w_ab
+        for a in this.removed_a:
+            # set_a:
+            for b in this.removed_b:
+                # set_b:
 
-            # print(f"({a}, {b})", gain)
+                a_dict = this.graph.get(a, {})
 
-            if gain > best_gain:
-                best_gain = gain
-                best_pair = (a, b)
+                w_ab = a_dict.get(b, 0.0)
 
-    return best_gain, best_pair
+                gain = d_values[a] + d_values[b] - 2.0 * w_ab
 
+                print(f"({a}, {b})", gain)
 
-def swap_nodes(unswapped_a, a_max, unswapped_b, b_max):
+                if gain > best_gain:
+                    best_gain = gain
+                    best_pair = (a, b)
 
-    unswapped_a.remove(a_max)
-    unswapped_a.add(b_max)
+        return best_gain, best_pair
 
-    unswapped_b.remove(b_max)
-    unswapped_b.add(a_max)
+    def swap_nodes(unswapped_a, a_max, unswapped_b, b_max):
+
+        unswapped_a.remove(a_max)
+        unswapped_a.add(b_max)
+
+        unswapped_b.remove(b_max)
+        unswapped_b.add(a_max)
+
+    def remove_nodes():
+        pass
