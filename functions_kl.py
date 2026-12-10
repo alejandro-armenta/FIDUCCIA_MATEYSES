@@ -4,10 +4,10 @@ import numpy as np
 
 class kl:
 
-    def __init__(self, graph, part_a, part_b):
+    def initialize_top_bottom(self, part_a, part_b):
 
-        self.a_d = part_a
-        self.b_d = part_b
+        self.a_d = copy.deepcopy(part_a)
+        self.b_d = copy.deepcopy(part_b)
 
         self.a_removed = copy.deepcopy(self.a_d)
         self.b_removed = copy.deepcopy(self.b_d)
@@ -15,13 +15,16 @@ class kl:
         self.a_original = copy.deepcopy(self.a_d)
         self.b_original = copy.deepcopy(self.b_d)
 
-        self.graph = graph
-
         self.best_pair = None
 
         self.all_gains = []
 
         self.all_swaps = []
+
+    def __init__(self, graph, part_a, part_b):
+
+        self.initialize_top_bottom(part_a, part_b)
+        self.graph = graph
 
     def __calculate_cut_cost(self):
 
@@ -98,38 +101,34 @@ class kl:
 
     def loop(self):
 
-        a = self.__calculate_cut_cost()
+        for i in range(2):
 
-        self.all_gains = []
-        self.all_swaps = []
+            self.initialize_top_bottom(self.a_original, self.b_original)
 
-        while (self.b_removed and self.a_removed):
+            print(self.__calculate_cut_cost())
 
-            d_values = self.__compute_d()
+            while (self.b_removed and self.a_removed):
 
-            self.__calculate_best_gain(d_values)
+                d_values = self.__compute_d()
 
-            self.__swap_and_remove_nodes()
+                self.__calculate_best_gain(d_values)
 
-        # print(self.all_gains)
-        # print(self.all_swaps)
+                self.__swap_and_remove_nodes()
 
-        cumulative_gain = 0.0
+            cumulative_gain = 0.0
 
-        cumulative_gain_list = []
+            cumulative_gain_list = []
 
-        for gain in self.all_gains:
-            cumulative_gain += gain
-            cumulative_gain_list.append(cumulative_gain)
+            for gain in self.all_gains:
+                cumulative_gain += gain
+                cumulative_gain_list.append(cumulative_gain)
 
-        # print(cumulative_gain_list)
+            max_index = np.argmax(cumulative_gain_list)
 
-        max_index = np.argmax(cumulative_gain_list)
+            for j in range(0, max_index + 1):
 
-        # print(max_index, cumulative_gain_list[max_index])
+                a, b = self.all_swaps[j]
 
-        for i in range(0, max_index + 1):
-            a, b = self.all_swaps[i]
-            self.swap(self.a_original, a, self.b_original, b)
+                self.swap(self.a_original, a, self.b_original, b)
 
-        print(self.a_original, self.b_original)
+            print(self.a_original, self.b_original)
