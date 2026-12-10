@@ -1,15 +1,19 @@
 import copy
+import numpy as np
 
 
 class kl:
 
     def __init__(self, graph, part_a, part_b):
 
-        self.unswapped_a = part_a
-        self.unswapped_b = part_b
+        self.a_d = part_a
+        self.b_d = part_b
 
-        self.removed_a = copy.deepcopy(self.unswapped_a)
-        self.removed_b = copy.deepcopy(self.unswapped_b)
+        self.a_removed = copy.deepcopy(self.a_d)
+        self.b_removed = copy.deepcopy(self.b_d)
+
+        self.a_original = copy.deepcopy(self.a_d)
+        self.b_original = copy.deepcopy(self.b_d)
 
         self.graph = graph
 
@@ -17,13 +21,15 @@ class kl:
 
         self.all_gains = []
 
+        self.all_swaps = []
+
     def __calculate_cut_cost(self):
 
         cut_weight = 0.0
 
-        for u in self.unswapped_a:
+        for u in self.a_d:
             for v, weight in self.graph.get(u, {}).items():
-                if v in self.unswapped_b:
+                if v in self.b_d:
                     cut_weight += weight
 
         return cut_weight
@@ -32,17 +38,17 @@ class kl:
 
         d_values = {}
 
-        for u in self.unswapped_a:
+        for u in self.a_d:
 
-            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_b)
-            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_a)
+            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.b_d)
+            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.a_d)
 
             d_values[u] = external - internal
 
-        for u in self.unswapped_b:
+        for u in self.b_d:
 
-            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_a)
-            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_b)
+            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.a_d)
+            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.b_d)
 
             d_values[u] = external - internal
 
@@ -53,8 +59,8 @@ class kl:
         best_gain = float("-inf")
         self.best_pair = None
 
-        for a in self.removed_a:
-            for b in self.removed_b:
+        for a in self.a_removed:
+            for b in self.b_removed:
 
                 a_dict = self.graph.get(a, {})
 
@@ -67,6 +73,14 @@ class kl:
                     self.best_pair = (a, b)
 
         self.all_gains.append(best_gain)
+        self.all_swaps.append(self.best_pair)
+
+    def swap(self, set_a, a, set_b, b):
+        set_a.remove(a)
+        set_a.add(b)
+
+        set_b.remove(b)
+        set_b.add(a)
 
     def __swap_and_remove_nodes(self):
 
@@ -74,27 +88,22 @@ class kl:
 
             a_max, b_max = self.best_pair
 
-            self.unswapped_a.remove(a_max)
-            self.unswapped_a.add(b_max)
+            self.swap(self.a_d, a_max, self.b_d, b_max)
 
-            self.unswapped_b.remove(b_max)
-            self.unswapped_b.add(a_max)
-
-            self.removed_a.remove(a_max)
-            self.removed_b.remove(b_max)
+            self.a_removed.remove(a_max)
+            self.b_removed.remove(b_max)
 
     def __str__(self):
-        return f"Best Pair: {self.best_pair}\nOriginal:\n\t{self.unswapped_a}, {self.unswapped_b}\nRemoved:\n\t{self.removed_a}, {self.removed_b}"
+        return f"Best Pair: {self.best_pair}\nOriginal:\n\t{self.a_d}, {self.b_d}\nRemoved:\n\t{self.a_removed}, {self.b_removed}"
 
     def loop(self):
 
         a = self.__calculate_cut_cost()
 
-        print(a)
-
         self.all_gains = []
+        self.all_swaps = []
 
-        while (self.removed_b and self.removed_a):
+        while (self.b_removed and self.a_removed):
 
             d_values = self.__compute_d()
 
@@ -102,14 +111,25 @@ class kl:
 
             self.__swap_and_remove_nodes()
 
-            print(self)
-
-        print(self.all_gains)
-
-        # find the best move sequence
+        # print(self.all_gains)
+        # print(self.all_swaps)
 
         cumulative_gain = 0.0
 
+        cumulative_gain_list = []
+
         for gain in self.all_gains:
             cumulative_gain += gain
-            print(cumulative_gain)
+            cumulative_gain_list.append(cumulative_gain)
+
+        # print(cumulative_gain_list)
+
+        max_index = np.argmax(cumulative_gain_list)
+
+        # print(max_index, cumulative_gain_list[max_index])
+
+        for i in range(0, max_index + 1):
+            a, b = self.all_swaps[i]
+            self.swap(self.a_original, a, self.b_original, b)
+
+        print(self.a_original, self.b_original)
