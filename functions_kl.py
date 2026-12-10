@@ -15,7 +15,9 @@ class kl:
 
         self.best_pair = None
 
-    def calculate_cut_cost(self):
+        self.all_gains = []
+
+    def __calculate_cut_cost(self):
 
         cut_weight = 0.0
 
@@ -26,7 +28,7 @@ class kl:
 
         return cut_weight
 
-    def compute_d(self):
+    def __compute_d(self):
 
         d_values = {}
 
@@ -46,7 +48,7 @@ class kl:
 
         return d_values
 
-    def calculate_best_gain(self, d_values):
+    def __calculate_best_gain(self, d_values):
 
         best_gain = float("-inf")
         self.best_pair = None
@@ -64,7 +66,9 @@ class kl:
                     best_gain = gain
                     self.best_pair = (a, b)
 
-    def swap_and_remove_nodes(self):
+        self.all_gains.append(best_gain)
+
+    def __swap_and_remove_nodes(self):
 
         if (self.best_pair):
 
@@ -84,14 +88,28 @@ class kl:
 
     def loop(self):
 
-        a = self.calculate_cut_cost()
+        a = self.__calculate_cut_cost()
+
+        print(a)
+
+        self.all_gains = []
 
         while (self.removed_b and self.removed_a):
 
-            d_values = self.compute_d()
+            d_values = self.__compute_d()
 
-            self.calculate_best_gain(d_values)
+            self.__calculate_best_gain(d_values)
 
-            self.swap_and_remove_nodes()
+            self.__swap_and_remove_nodes()
 
             print(self)
+
+        print(self.all_gains)
+
+        # find the best move sequence
+
+        cumulative_gain = 0.0
+
+        for gain in self.all_gains:
+            cumulative_gain += gain
+            print(cumulative_gain)
