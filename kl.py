@@ -19,21 +19,17 @@ part_b = {"e", "f", "g", "h"}
 
 temp = kl(sample_graph, part_a, part_b)
 
-a = temp.calculate_cut_cost()
+temp.loop()
 
-print(a)
+# a = temp.calculate_cut_cost()
 
-d_values = temp.compute_d()
+# d_values = temp.compute_d()
 
-print(d_values)
+# temp.calculate_best_gain(d_values)
 
-best_gain, best_pair = temp.calculate_best_gain(d_values)
+# temp.swap_and_remove_nodes()
 
-print(best_gain, best_pair)
-
-a_max, b_max = best_pair
-
-# temp.swap_nodes(unswapped_a, a_max, unswapped_b, b_max)
+# print(temp)
 
 # d_values = compute_d(sample_graph, unswapped_a, unswapped_b)
 

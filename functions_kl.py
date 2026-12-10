@@ -1,80 +1,97 @@
+import copy
+
+
 class kl:
 
-    def __init__(this, graph, part_a, part_b):
+    def __init__(self, graph, part_a, part_b):
 
-        this.unswapped_a = part_a
-        this.unswapped_b = part_b
+        self.unswapped_a = part_a
+        self.unswapped_b = part_b
 
-        this.removed_a = this.unswapped_a
-        this.removed_b = this.unswapped_b
+        self.removed_a = copy.deepcopy(self.unswapped_a)
+        self.removed_b = copy.deepcopy(self.unswapped_b)
 
-        this.graph = graph
+        self.graph = graph
 
-    def calculate_cut_cost(this):
+        self.best_pair = None
+
+    def calculate_cut_cost(self):
 
         cut_weight = 0.0
 
-        for u in this.unswapped_a:
-            for v, weight in this.graph.get(u, {}).items():
-                if v in this.unswapped_b:
+        for u in self.unswapped_a:
+            for v, weight in self.graph.get(u, {}).items():
+                if v in self.unswapped_b:
                     cut_weight += weight
 
         return cut_weight
 
-    def compute_d(this):
+    def compute_d(self):
 
         d_values = {}
 
-        for u in this.unswapped_a:
+        for u in self.unswapped_a:
 
-            external = sum(w for v, w in this.graph.get(u, {}).items() if v in this.unswapped_b)
-            internal = sum(w for v, w in this.graph.get(u, {}).items() if v in this.unswapped_a)
+            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_b)
+            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_a)
 
             d_values[u] = external - internal
 
-        for u in this.unswapped_b:
+        for u in self.unswapped_b:
 
-            external = sum(w for v, w in this.graph.get(
-                u, {}).items() if v in this.unswapped_a)
-            internal = sum(w for v, w in this.graph.get(
-                u, {}).items() if v in this.unswapped_b)
+            external = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_a)
+            internal = sum(w for v, w in self.graph.get(u, {}).items() if v in self.unswapped_b)
 
             d_values[u] = external - internal
 
         return d_values
 
-    def calculate_best_gain(this, d_values):
+    def calculate_best_gain(self, d_values):
 
-        best_gain = float(
-            "-inf")
-        best_pair = None
+        best_gain = float("-inf")
+        self.best_pair = None
 
-        for a in this.removed_a:
-            # set_a:
-            for b in this.removed_b:
-                # set_b:
+        for a in self.removed_a:
+            for b in self.removed_b:
 
-                a_dict = this.graph.get(a, {})
+                a_dict = self.graph.get(a, {})
 
                 w_ab = a_dict.get(b, 0.0)
 
                 gain = d_values[a] + d_values[b] - 2.0 * w_ab
 
-                print(f"({a}, {b})", gain)
-
                 if gain > best_gain:
                     best_gain = gain
-                    best_pair = (a, b)
+                    self.best_pair = (a, b)
 
-        return best_gain, best_pair
+    def swap_and_remove_nodes(self):
 
-    def swap_nodes(unswapped_a, a_max, unswapped_b, b_max):
+        if (self.best_pair):
 
-        unswapped_a.remove(a_max)
-        unswapped_a.add(b_max)
+            a_max, b_max = self.best_pair
 
-        unswapped_b.remove(b_max)
-        unswapped_b.add(a_max)
+            self.unswapped_a.remove(a_max)
+            self.unswapped_a.add(b_max)
 
-    def remove_nodes():
-        pass
+            self.unswapped_b.remove(b_max)
+            self.unswapped_b.add(a_max)
+
+            self.removed_a.remove(a_max)
+            self.removed_b.remove(b_max)
+
+    def __str__(self):
+        return f"Best Pair: {self.best_pair}\nOriginal:\n\t{self.unswapped_a}, {self.unswapped_b}\nRemoved:\n\t{self.removed_a}, {self.removed_b}"
+
+    def loop(self):
+
+        a = self.calculate_cut_cost()
+
+        while (self.removed_b and self.removed_a):
+
+            d_values = self.compute_d()
+
+            self.calculate_best_gain(d_values)
+
+            self.swap_and_remove_nodes()
+
+            print(self)
