@@ -1,6 +1,6 @@
 import unittest
 
-from functions_kl import kl
+from kl.functions_kl import kl
 
 
 def make_undirected_graph(edges, all_nodes=None):

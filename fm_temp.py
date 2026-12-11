@@ -217,6 +217,8 @@ class fm:
                     self.b_original.add(c)
 
         while True:
+            # utiliza las mismas variables que yo jeje
+
             self.__initialize_pass(self.a_original, self.b_original)
 
             while len(self.locked) < len(self.cells):
