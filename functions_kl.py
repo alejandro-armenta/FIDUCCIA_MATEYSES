@@ -28,9 +28,9 @@ class kl:
 
         cut_weight = 0.0
 
-        for u in self.a_d:
+        for u in self.a_original:
             for v, weight in self.graph.get(u, {}).items():
-                if v in self.b_d:
+                if v in self.b_original:
                     cut_weight += weight
 
         return cut_weight
@@ -109,7 +109,7 @@ class kl:
         self.a_original = set(nodes[:mid])
         self.b_original = set(nodes[mid:])
 
-        print(self.a_original, self.b_original)
+        # print(self.a_original, self.b_original)
 
         while True:
 
@@ -131,11 +131,11 @@ class kl:
                 cumulative_gain += gain
                 cumulative_gain_list.append(cumulative_gain)
 
-            print("cumulative gain list:", cumulative_gain_list)
+            # print("cumulative gain list:", cumulative_gain_list)
 
             max_index = np.argmax(cumulative_gain_list)
 
-            print("max index:", max_index)
+            # print("max index:", max_index)
 
             if cumulative_gain_list[max_index] > 1e-9:
 
@@ -145,10 +145,10 @@ class kl:
 
                     self.swap(self.a_original, a, self.b_original, b)
 
-                print("set:", self.a_original, self.b_original)
+                # print("set:", self.a_original, self.b_original)
 
             else:
-                print("terminating algorithm", cumulative_gain_list[max_index])
+                # print("terminating algorithm", cumulative_gain_list[max_index])
                 break
 
         final_cut = self.__calculate_cut_cost()
