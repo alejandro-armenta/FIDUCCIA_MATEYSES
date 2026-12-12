@@ -91,3 +91,49 @@ se selecciona la mejor celula y se mueve la celula hacia el otro lado
 si no hay celula se termina el ciclo.
 
 se hace una particion inicial 
+
+by minimizing the number of wires crossing between them.
+
+# FSA = 0.0
+
+
+# estas limitando el area de a entre 1 y 11
+# si tu le quitas area a a va a estar bien mientras este mayor a 1
+# no le pudes quitar mucha area ni tampoco poner mucha area
+# por ende controlas a b porque depende de a
+
+
+# n3 and n4 only have a in A
+
+# number of nets connected to the cell a n3 where a is the only cell moving a removes this netes from the cut
+
+# si mueves a para aya n2 sige en A tambien n1
+
+
+# n3 y n4
+
+
+# si mueves b no ganas nada porque sus nets estarian cortadas
+
+# from side de cada celula
+# esto tiene que ver con ahorita
+
+# estas son positivas
+
+# To empty de cada celula
+
+# uncut nets connected to a
+
+# moving a adds this nets to the cut
+# estas son inserciones al cut
+
+# estas son negativas
+
+# si es zero significa que no ganas nada porque ganaste lo mismas liberaciones que cortes
+
+# si es positivo ganaste mas liberaciones
+
+# si es negativo ganaste mas cortes
+
+# esto es para calcular el gain
+
