@@ -1,16 +1,14 @@
 
 class fm:
 
-    def __init__(self, nets):
+    def __init__(self, nets, areas, initial_partition, ratio_factor):
 
-        self.nets = {k: 0 for k, v in nets.items()}
+        area_v = 0.0
 
-        all_cells = set()
+        for k, v in areas.items():
+            area_v += v
 
-        for net_id, cells in self.nets.items():
-            pass
-
-        self.cells = list(all_cells)
+        print(area_v)
 
     def loop(self, initial_a, initial_b):
 
