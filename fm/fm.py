@@ -1,5 +1,5 @@
+from tree import tree
 import numpy as np
-from my_fm import fm
 import pandas as pd
 
 nets = {
@@ -23,7 +23,11 @@ initial_partition = {
     'part_b': {'c', 'd', 'e'}
 }
 
-print(initial_partition['part_a'], initial_partition['part_b'])
+# print(initial_partition['part_a'], initial_partition['part_b'])
+
+my_tree = tree(initial_partition)
+
+print(my_tree)
 
 
 def compute_ratio_factor(partition, areas):
@@ -43,24 +47,25 @@ def compute_ratio_factor(partition, areas):
 
 ratio_factor, area_a, area_b = compute_ratio_factor(initial_partition, areas)
 
-print("ratio factor", ratio_factor)
 
-area_v = 0.0
+def check_balance_criterion(areas, area_a):
 
-area_max_v = 0.0
+    area_v = 0.0
 
-values = list(areas.values())
+    area_max_v = 0.0
 
-area_v = sum(values)
+    values = list(areas.values())
 
-area_max_v = max(values)
+    area_v = sum(values)
 
-min_area = ratio_factor * area_v - area_max_v
+    area_max_v = max(values)
 
-max_area = ratio_factor * area_v + area_max_v
+    min_area = ratio_factor * area_v - area_max_v
 
-print(f"Balance criterion:\n\tAreaA = {area_a} > {min_area} and {area_a} < {max_area}",
-      area_a > min_area and area_a < max_area)
+    max_area = ratio_factor * area_v + area_max_v
+
+    # print(f"Balance criterion:\n\tAreaA = {area_a} > {min_area} and {area_a} < {max_area}",
+    #   area_a > min_area and area_a < max_area)
 
 
 fs_a = 2
@@ -87,6 +92,35 @@ df.columns.name = "Properties"
 
 df["GA"] = df["FS"] - df["TE"]
 
-print(df)
+# print(df)
+
+max_ = df["GA"].max()
+
+print(df[df["GA"] == max_])
 
 # los dos movimientos son validos a o e
+
+# recalcular el area de a
+# recalcular el area de b
+
+# tiene que haber tantas ramas como filas en la tabla
+
+partition_a = {
+    'part_a': {'b'},
+    'part_b': {'a', 'c', 'd', 'e'}
+}
+
+my_tree.record_move(partition_a)
+
+partition_b = {
+    'part_a': {'a', 'b', 'e'},
+    'part_b': {'c', 'd'}
+}
+
+my_tree.record_move(partition_b)
+
+print(my_tree)
+
+area_a = recalculate_area_a()
+
+check_balance_criterion(areas, area_a)
