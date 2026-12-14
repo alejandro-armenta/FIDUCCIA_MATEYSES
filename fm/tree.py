@@ -1,3 +1,4 @@
+import numpy as np
 from typing import Dict, Set, Optional, List
 
 
@@ -17,6 +18,9 @@ class cluster:
 
         return area
 
+    def __str__(self):
+        return f"{self.cells}"
+
 
 class cluster_set:
 
@@ -24,9 +28,8 @@ class cluster_set:
     B: cluster
 
     def __init__(self, A, B):
-
-        self.A = A
-        self.B = B
+        self.A = cluster(A)
+        self.B = cluster(B)
 
     def check_balance_criterion(self, areas, ratio_factor, area_a):
 
@@ -44,69 +47,93 @@ class cluster_set:
 
         max_area = ratio_factor * area_v + area_max_v
 
-        return area_a > min_area and area_a < max_area
+        return ((min_area) <= area_a and (area_a <= max_area))
+
+    # el problema esta cuando es 11 {b,a,e}
 
     def recalculate_area_A(self, areas, ratio_factor):
 
         area_a = self.A.recalculate_area(areas)
 
-        return self.check_balance_criterion(areas, ratio_factor, area_a)
+        is_valid = self.check_balance_criterion(areas, ratio_factor, area_a)
+
+        return is_valid, area_a
+
+    def __str__(self):
+        return f"A: {self.A}, B: {self.B}"
 
 
 class node:
 
-    parent: Optional["node"]
     partition: cluster_set
+
     children: List["node"]
 
     def __init__(self, partition):
 
-        self.parent = None
-
-        self.partition = partition
+        self.partition = cluster_set(partition["part_a"], partition["part_b"])
 
         self.children = []
 
-    def add_node(self, partition):
+    def add_node_to_children(self, partition):
 
         temp = node(partition)
-
         self.children.append(temp)
 
     def __str__(self):
 
-        str = f"A: {self.partition['part_a']} | B: {self.partition['part_b']}\n"
+        str = f"{self.partition}\n"
 
-        for partition in self.children:
-
-            str += f"\t{partition}"
+        for child in self.children:
+            str += f"\t{child}"
 
         return str
 
-    def recalculate_area_A_for_children(self, areas, ratio_factor):
+    def get_best_child(self, areas, ratio_factor, optimal_area_a):
 
-        is_valid = [False for c in self.children]
+        is_valid_list = [False for c in self.children]
+
+        children_areas = [0.0 for c in self.children]
 
         for i, child in enumerate(self.children):
 
-            is_valid[i] = child.partition.recalculate_area_A(areas, ratio_factor)
+            is_valid,  area_a = child.partition.recalculate_area_A(areas, ratio_factor)
 
-        if all(is_valid):
+            is_valid_list[i] = is_valid
 
-            pass
+            children_areas[i] = area_a
+
+        if all(is_valid_list):
+
+            diffs = [0.0 for c in children_areas]
+
+            for i, area in enumerate(children_areas):
+
+                diffs[i] = abs(area - optimal_area_a)
+
+            indices = np.argmin(diffs)
+
+            # print(indices)
+
+            best_index = indices
+
+            return self.children[best_index]
 
 
 class tree:
 
     def __init__(self, partition):
-        self.root = node(partition)
-        self.current: node = self.root
 
-    def record_move(self, partition):
-        self.current.add_node(partition)
+        self.root = node(partition)
+
+        self.current = self.root
+
+    def add_node_to_current(self, partition):
+        self.current.add_node_to_children(partition)
+
+    def make_new_current(self, areas, ratio_factor, optimal_area_a):
+        best_child = self.current.get_best_child(areas, ratio_factor, optimal_area_a)
+        self.current = best_child
 
     def __str__(self):
-        return f"{self.root}"
-
-    def check_balance_criterion(self):
-        self.current.partition.recalculate_area_A(areas, ratio_factor)
+        return f"ROOT:\n{self.root}\nCURRENT:\n{self.current}"

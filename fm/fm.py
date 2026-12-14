@@ -45,28 +45,22 @@ def compute_ratio_factor(partition, areas):
     return ratio_factor, area_a, area_b
 
 
-ratio_factor, area_a, area_b = compute_ratio_factor(initial_partition, areas)
-
-
-def check_balance_criterion(areas, area_a):
-
-    area_v = 0.0
-
-    area_max_v = 0.0
+def compute_optimal_area_a(areas, ratio_factor):
 
     values = list(areas.values())
 
     area_v = sum(values)
 
-    area_max_v = max(values)
+    optimal_area_a = ratio_factor * area_v
 
-    min_area = ratio_factor * area_v - area_max_v
+    return optimal_area_a
 
-    max_area = ratio_factor * area_v + area_max_v
 
-    # print(f"Balance criterion:\n\tAreaA = {area_a} > {min_area} and {area_a} < {max_area}",
-    #   area_a > min_area and area_a < max_area)
+ratio_factor, area_a, area_b = compute_ratio_factor(initial_partition, areas)
 
+optimal_area_a = compute_optimal_area_a(areas=areas, ratio_factor=ratio_factor)
+
+# necesitas todo esto para crear hijos
 
 fs_a = 2
 fs_b = 0
@@ -92,35 +86,24 @@ df.columns.name = "Properties"
 
 df["GA"] = df["FS"] - df["TE"]
 
-# print(df)
-
 max_ = df["GA"].max()
 
 print(df[df["GA"] == max_])
-
-# los dos movimientos son validos a o e
-
-# recalcular el area de a
-# recalcular el area de b
-
-# tiene que haber tantas ramas como filas en la tabla
 
 partition_a = {
     'part_a': {'b'},
     'part_b': {'a', 'c', 'd', 'e'}
 }
 
-my_tree.record_move(partition_a)
+my_tree.add_node_to_current(partition_a)
 
 partition_b = {
     'part_a': {'a', 'b', 'e'},
     'part_b': {'c', 'd'}
 }
 
-my_tree.record_move(partition_b)
+my_tree.add_node_to_current(partition_b)
+
+my_tree.make_new_current(areas=areas, ratio_factor=ratio_factor, optimal_area_a=optimal_area_a)
 
 print(my_tree)
-
-area_a = recalculate_area_a()
-
-check_balance_criterion(areas, area_a)
