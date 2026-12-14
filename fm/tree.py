@@ -125,7 +125,7 @@ class tree:
     def __init__(self, partition):
 
         self.root = node(partition)
-
+        self.locked_nodes = set()
         self.current = self.root
 
     def add_node_to_current(self, partition):
@@ -136,4 +136,9 @@ class tree:
         self.current = best_child
 
     def __str__(self):
-        return f"ROOT:\n{self.root}\nCURRENT:\n{self.current}"
+
+        str = "TREE ANALYSIS:\n//////////////////////////////////////////////\n"
+        str += f"ROOT:\n{self.root}\nCURRENT:\n{self.current}"
+        str += "//////////////////////////////////////////////"
+
+        return str

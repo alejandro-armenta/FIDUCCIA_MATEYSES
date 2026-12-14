@@ -1,6 +1,8 @@
-from tree import tree
+from tree import tree, cluster_set
 import numpy as np
 import pandas as pd
+
+# como moviste a tienes que analizar n1, n2, n3, n4
 
 nets = {
     'n1': ['a', 'b'],
@@ -17,6 +19,8 @@ areas = {
     'd': 4,
     'e': 5
 }
+
+# you moved from A to B
 
 initial_partition = {
     'part_a': {'a', 'b'},
@@ -86,6 +90,8 @@ df.columns.name = "Properties"
 
 df["GA"] = df["FS"] - df["TE"]
 
+print(df)
+
 max_ = df["GA"].max()
 
 print(df[df["GA"] == max_])
@@ -107,3 +113,71 @@ my_tree.add_node_to_current(partition_b)
 my_tree.make_new_current(areas=areas, ratio_factor=ratio_factor, optimal_area_a=optimal_area_a)
 
 print(my_tree)
+
+locked_nodes = set()
+
+locked_nodes.add('a')
+
+print(locked_nodes)
+
+current_partition = {
+    'A': {'b'},
+    'B': {'a', 'c', 'd', 'e'}
+}
+
+nets = {
+    'n1': ['a', 'b'],
+    'n2': ['a', 'b', 'c'],
+    'n3': ['a', 'd'],
+    'n4': ['a', 'e'],
+    'n5': ['c', 'd']
+}
+
+
+fs_a = 1
+fs_b = 2
+fs_c = 0
+fs_d = 0
+fs_e = 0
+
+FS = np.array([[fs_a], [fs_b], [fs_c], [fs_d], [fs_e]])
+
+te_a = 2
+te_b = 0
+te_c = 1
+te_d = 2
+te_e = 1
+
+TE = np.array([[te_a], [te_b], [te_c], [te_d], [te_e]])
+
+df = pd.DataFrame({"FS": FS.squeeze(-1), "TE": TE.squeeze(-1)}, index=list(areas.keys()))
+df.index.name = "Cells"
+df.columns.name = "Properties"
+
+df["GA"] = df["FS"] - df["TE"]
+
+print(df)
+
+max_ = df["GA"].max()
+
+print(df[df["GA"] == max_])
+
+df.drop('b', inplace=True)
+df.drop('a', inplace=True)
+
+print(df)
+
+
+partition_a = {
+    'part_a': {},
+    'part_b': {'b', 'a', 'c', 'd', 'e'}
+}
+
+my_cluster = cluster_set(partition_a['part_a'], partition_a['part_b'])
+
+is_valid, area_a = my_cluster.recalculate_area_A(areas, ratio_factor)
+
+print(is_valid, area_a)
+
+if not is_valid:
+    pass
