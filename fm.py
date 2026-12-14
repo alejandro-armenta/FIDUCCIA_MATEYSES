@@ -1,19 +1,8 @@
+import matplotlib.pyplot as plt
 import pandas as pd
 
-nets = {
-    'n1': {'a', 'b'},
-    'n2': {'a', 'b', 'c'},
-    'n3': {'a', 'd'},
-    'n4': {'a', 'e'},
-    'n5': {'c', 'd'}
-}
-
-partition = {
-    'part_a': {'a', 'b'},
-    'part_b': {'c', 'd', 'e'}
-}
-
-locked = set()
+import os
+os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 
 def compute_initial_gains(nets, partition):
@@ -43,7 +32,7 @@ def compute_initial_gains(nets, partition):
     df.index.name = "nets"
     df.columns.name = "partitions"
 
-    print(df)
+    # print(df)
 
     for net, cells in nets.items():
 
@@ -65,7 +54,7 @@ def compute_initial_gains(nets, partition):
                 from_count, to_count = df['len_B'][net], df['len_A'][net]
 
             # from side significa que si yo moviera esta se removeria el cut
-            print(from_count, to_count)
+            # print(from_count, to_count)
 
             # from side removes this net from the cut if moving cell to the other side
             if from_count == 1 and to_count > 0:
@@ -80,15 +69,83 @@ def compute_initial_gains(nets, partition):
 
 
 def update_gains_after_move(moved_cell, nets, partition, gains, locked):
-    pass
+
+    if moved_cell in partition['part_a']:
+        from_key, to_key = 'part_a', 'part_b'
+    else:
+        from_key, to_key = 'part_b', 'part_a'
+
+    # esta es la particion original
+    from_set = partition[from_key]
+    to_set = partition[to_key]
+
+    locked.add(moved_cell)
+
+    nets_connected_to_moved_cell = list()
+
+    for net, cells_connected_to_net in nets.items():
+        if moved_cell in cells_connected_to_net:
+            nets_connected_to_moved_cell.append(net)
+
+    A = list()
+    B = list()
+    C = list()
+    D = list()
+    E = list()
+    F = list()
+    G = list()
+    H = list()
+
+    for i in nets_connected_to_moved_cell:
+
+        cells_connected_to_net = nets[i]
+
+        A.append(cells_connected_to_net & from_set)
+        B.append(cells_connected_to_net & to_set)
+        C.append(len(cells_connected_to_net & from_set))
+        D.append(len(cells_connected_to_net & to_set))
+
+        temp0 = (cells_connected_to_net & from_set) - {moved_cell}
+        temp1 = (cells_connected_to_net & to_set) | {moved_cell}
+
+        E.append(temp0)
+        F.append(temp1)
+        G.append(len(temp0))
+        H.append(len(temp1))
+
+    # es una tabla de transicion
+    df = pd.DataFrame({f"OLD from part: {from_key}": A, f"OLD to part: {to_key}": B, "F": C, "T": D, f"NEW from part: {from_key}": E, f"NEW to part: {to_key}": F, "F'": G, "T'": H},
+                      index=nets_connected_to_moved_cell)
+
+    df.index.name = f"nets connected to {moved_cell}"
+    df.columns.name = f"MOVEMENT a FROM PART ({from_key}) TO PART ({to_key})|||||||"
+
+    ax = df.plot()
+
+    plt.show()
+
+    print(df)
 
 
-# aqui no
+nets = {
+    'n1': {'a', 'b'},
+    'n2': {'a', 'b', 'c'},
+    'n3': {'a', 'd'},
+    'n4': {'a', 'e'},
+    'n5': {'c', 'd'}
+
+
+}
+
+partition = {
+    'part_a': {'a', 'b'},
+    'part_b': {'c', 'd', 'e'}
+}
+
+locked = set()
+
 gains = compute_initial_gains(nets, partition)
 
 print(gains)
 
-# aqui modifica la particion es un puntero
 gains = update_gains_after_move('a', nets, partition, gains, locked)
-
-# aqui puedes imprimir la particion modificada
