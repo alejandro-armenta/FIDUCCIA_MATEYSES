@@ -1,9 +1,9 @@
-import os
-# 1. Must be set BEFORE importing matplotlib
-os.environ["QT_QPA_PLATFORM"] = "xcb"
-
-import matplotlib.pyplot as plt
 import pandas as pd
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
+import os
+# Must be set BEFORE importing matplotlib to avoid the Wayland plugin error
+os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 
 def compute_initial_gains(nets, partition):
@@ -70,58 +70,140 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
         G.append(len(temp0))
         H.append(len(temp1))
 
-    # Transition table DataFrame
     df = pd.DataFrame(
         {
-            f"OLD from\n({from_key})": A,
-            f"OLD to\n({to_key})": B,
+            f"OLD from part: {from_key}": A,
+            f"OLD to part: {to_key}": B,
             "F": C,
             "T": D,
-            f"NEW from\n({from_key})": E,
-            f"NEW to\n({to_key})": F,
+            f"NEW from part: {from_key}": E,
+            f"NEW to part: {to_key}": F,
             "F'": G,
             "T'": H,
         },
         index=nets_connected_to_moved_cell,
     )
 
-    df.index.name = f"nets ({moved_cell})"
-
-    # 2. Convert sets to clean strings (e.g., set() -> '∅') for visual display
-    display_df = df.map(
-        lambda x: "∅" if isinstance(x, set) and len(x) == 0 else str(x)
-    )
-
-    # 3. Render DataFrame as a visual Matplotlib table
+    # --- Render Styled Transition Table ---
     fig, ax = plt.subplots(figsize=(11, 3.5))
     ax.axis("off")
-
     ax.set_title(
-        f"MOVEMENT '{moved_cell}' FROM PART ({from_key}) TO PART ({to_key})",
+        f"MOVEMENT {moved_cell} FROM PART ({from_key}) TO PART ({to_key})",
         fontsize=12,
         fontweight="bold",
         pad=15,
     )
 
+    sub_headers = [
+        f"from ({from_key})", f"to ({to_key})", "F", "T",
+        f"from ({from_key})", f"to ({to_key})", "F'", "T'"
+    ]
+
+    # Leave Row 0 text blank in the table so we can center the group labels mathematically
+    group_row = [""] * 8
+    cell_data = [group_row, sub_headers] + df.values.tolist()
+    row_labels = ["", ""] + list(df.index)
+
     table = ax.table(
-        cellText=display_df.values,
-        colLabels=display_df.columns,
-        rowLabels=display_df.index,
+        cellText=cell_data,
+        rowLabels=row_labels,
         loc="center",
         cellLoc="center",
         rowLoc="center",
     )
 
-    # Adjust font size and row height
     table.auto_set_font_size(False)
     table.set_fontsize(10)
-    table.scale(1, 1.8)
 
-    # Style header cells
+    # Proportional column widths
+    col_widths = [0.16, 0.16, 0.05, 0.05, 0.16, 0.16, 0.05, 0.05]
     for (row, col), cell in table.get_celld().items():
-        if row == 0 or col == -1:
+        if col >= 0:
+            cell.set_width(col_widths[col])
+        else:
+            cell.set_width(0.06)
+
+    # Color palette
+    old_group_color = "#9ec5fe"   # Darker blue banner
+    old_header_color = "#cfe2ff"   # Medium blue sub-header
+    old_cell_color = "#eef5ff"   # Light blue data rows
+
+    new_group_color = "#a3cfbb"   # Darker green banner
+    new_header_color = "#d1e7dd"   # Medium green sub-header
+    new_cell_color = "#effaf3"   # Light green data rows
+
+    index_color = "#e9ecef"   # Neutral gray index
+
+    for (row, col), cell in table.get_celld().items():
+        if row in (0, 1):
+            cell.set_height(0.14)
             cell.set_text_props(weight="bold")
-            cell.set_facecolor("#e6ecf5")
+        else:
+            cell.set_height(0.12)
+
+        # Hide empty top-left corner cells above row index
+        if col == -1 and row in (0, 1):
+            cell.visible_edges = ""
+            cell.set_facecolor("none")
+            continue
+
+        # Row index column (n1..n4)
+        if col == -1:
+            cell.set_text_props(weight="bold")
+            cell.set_facecolor(index_color)
+            continue
+
+        # OLD STATE columns (0..3)
+        if 0 <= col <= 3:
+            if row == 0:
+                cell.set_facecolor(old_group_color)
+                cell.set_edgecolor(old_group_color)
+            elif row == 1:
+                cell.set_facecolor(old_header_color)
+            else:
+                cell.set_facecolor(old_cell_color)
+
+        # NEW STATE columns (4..7)
+        elif 4 <= col <= 7:
+            if row == 0:
+                cell.set_facecolor(new_group_color)
+                cell.set_edgecolor(new_group_color)
+            elif row == 1:
+                cell.set_facecolor(new_header_color)
+            else:
+                cell.set_facecolor(new_cell_color)
+
+    # Draw crisp outer borders and center the group titles across each 4-column span
+    fig.canvas.draw()
+    cells = table.get_celld()
+
+    groups = [
+        (0, 3, "OLD STATE"),
+        (4, 7, "NEW STATE"),
+    ]
+
+    for start_col, end_col, label in groups:
+        left_cell = cells[(0, start_col)]
+        right_cell = cells[(0, end_col)]
+
+        x = left_cell.get_x()
+        y = left_cell.get_y()
+        width = (right_cell.get_x() + right_cell.get_width()) - x
+        height = left_cell.get_height()
+
+        border = patches.Rectangle(
+            (x, y), width, height,
+            fill=False, edgecolor="black", linewidth=1.0,
+            transform=ax.transAxes, zorder=5
+        )
+        ax.add_patch(border)
+
+        ax.text(
+            x + width / 2, y + height / 2, label,
+            ha="center", va="center",
+            fontsize=10.5, fontweight="bold",
+            transform=ax.transAxes, zorder=6
+        )
 
     plt.tight_layout()
     plt.show()
@@ -135,15 +217,16 @@ nets = {
     'n2': {'a', 'b', 'c'},
     'n3': {'a', 'd'},
     'n4': {'a', 'e'},
-    'n5': {'c', 'd'},
+    'n5': {'c', 'd'}
 }
 
 partition = {
     'part_a': {'a', 'b'},
-    'part_b': {'c', 'd', 'e'},
+    'part_b': {'c', 'd', 'e'}
 }
 
 locked = set()
+
 gains = compute_initial_gains(nets, partition)
 print(gains)
 
