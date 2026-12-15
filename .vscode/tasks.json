@@ -4,10 +4,7 @@
     {
       "label": "Run Python Ale",
       "type": "shell",
-      "command": "${command:python.interpreterPath}",
-      "args": [
-        "fm/top.py"
-      ],
+      "command": "./build.sh",
       "presentation": {
         "reveal": "never",
         "focus": false,
