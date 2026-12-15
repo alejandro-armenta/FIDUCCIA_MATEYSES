@@ -89,34 +89,34 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
         if moved_cell in cells_connected_to_net:
             nets_connected_to_moved_cell.append(net)
 
-    A = list()
-    B = list()
-    C = list()
-    D = list()
-    E = list()
-    F = list()
-    G = list()
-    H = list()
+    AList = list()
+    BList = list()
+    CList = list()
+    DList = list()
+    EList = list()
+    FList = list()
+    GList = list()
+    HList = list()
 
-    for i in nets_connected_to_moved_cell:
+    for net in nets_connected_to_moved_cell:
 
-        cells_connected_to_net = nets[i]
+        cells_connected_to_net = nets[net]
 
-        A.append(cells_connected_to_net & from_set)
-        B.append(cells_connected_to_net & to_set)
-        C.append(len(cells_connected_to_net & from_set))
-        D.append(len(cells_connected_to_net & to_set))
+        AList.append(cells_connected_to_net & from_set)
+        BList.append(cells_connected_to_net & to_set)
+        CList.append(len(cells_connected_to_net & from_set))
+        DList.append(len(cells_connected_to_net & to_set))
 
         temp0 = (cells_connected_to_net & from_set) - {moved_cell}
         temp1 = (cells_connected_to_net & to_set) | {moved_cell}
 
-        E.append(temp0)
-        F.append(temp1)
-        G.append(len(temp0))
-        H.append(len(temp1))
+        EList.append(temp0)
+        FList.append(temp1)
+        GList.append(len(temp0))
+        HList.append(len(temp1))
 
     # es una tabla de transicion
-    df = pd.DataFrame({f"OLD from part: {from_key}": A, f"OLD to part: {to_key}": B, "F": C, "T": D, f"NEW from part: {from_key}": E, f"NEW to part: {to_key}": F, "F'": G, "T'": H},
+    df = pd.DataFrame({f"from": AList, f"to": BList, "F": CList, "T": DList, f"NEW from part: {from_key}": EList, f"NEW to part: {to_key}": FList, "F'": GList, "T'": HList},
                       index=nets_connected_to_moved_cell)
 
     df.index.name = f"nets connected to {moved_cell}"
@@ -245,6 +245,40 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
     plt.tight_layout()
     plt.savefig("image.png")
 
+    for net in nets_connected_to_moved_cell:
+
+        cells_connected_to_net = nets[net]
+
+        row = df.loc[net]
+
+        T = row['T']
+        Fprime = row["F'"]
+        from_ = row['from']
+        to_ = row['to']
+
+        if T == 0:
+            for c in cells_connected_to_net:
+                if c not in locked:
+                    gains[c] += 1
+
+        elif T == 1:
+            for c in to_:
+                if c not in locked:
+                    gains[c] -= 1
+
+        if Fprime == 0:
+
+            for c in cells_connected_to_net:
+                if c not in locked:
+                    gains[c] -= 1
+
+        elif Fprime == 1:
+            for c in from_:
+                if c not in locked:
+                    gains[c] += 1
+
+    return gains
+
 
 nets = {
     'n1': {'a', 'b'},
@@ -252,8 +286,6 @@ nets = {
     'n3': {'a', 'd'},
     'n4': {'a', 'e'},
     'n5': {'c', 'd'}
-
-
 }
 
 partition = {
@@ -268,3 +300,5 @@ gains = compute_initial_gains(nets, partition)
 print(gains)
 
 gains = update_gains_after_move('a', nets, partition, gains, locked)
+
+print(gains)
