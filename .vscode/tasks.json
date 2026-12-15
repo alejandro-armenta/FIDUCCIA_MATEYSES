@@ -6,7 +6,7 @@
       "type": "shell",
       "command": "${command:python.interpreterPath}",
       "args": [
-        "fm.py"
+        "fm/top.py"
       ],
       "presentation": {
         "reveal": "never",

@@ -77,7 +77,6 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
     else:
         from_key, to_key = 'part_b', 'part_a'
 
-    # esta es la particion original
     from_set = partition[from_key]
     to_set = partition[to_key]
 
@@ -243,7 +242,8 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
         )
 
     plt.tight_layout()
-    plt.savefig("image.png")
+    plt.savefig(f"move_{len(locked)}_{moved_cell}.png")
+    plt.close(fig)
 
     for net in nets_connected_to_moved_cell:
 
@@ -277,28 +277,7 @@ def update_gains_after_move(moved_cell, nets, partition, gains, locked):
                 if c not in locked:
                     gains[c] += 1
 
+    from_set.remove(moved_cell)
+    to_set.add(moved_cell)
+
     return gains
-
-
-nets = {
-    'n1': {'a', 'b'},
-    'n2': {'a', 'b', 'c'},
-    'n3': {'a', 'd'},
-    'n4': {'a', 'e'},
-    'n5': {'c', 'd'}
-}
-
-partition = {
-    'part_a': {'a', 'b'},
-    'part_b': {'c', 'd', 'e'}
-}
-
-locked = set()
-
-gains = compute_initial_gains(nets, partition)
-
-print(gains)
-
-gains = update_gains_after_move('a', nets, partition, gains, locked)
-
-print(gains)

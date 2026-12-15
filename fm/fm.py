@@ -92,6 +92,8 @@ df["GA"] = df["FS"] - df["TE"]
 
 print(df)
 
+# note you are here
+
 max_ = df["GA"].max()
 
 print(df[df["GA"] == max_])
