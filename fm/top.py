@@ -1,5 +1,15 @@
+import copy
+
 from ratio_factor import compute_ratio_factor, compute_optimal_area_a
 from calculate_gains import compute_initial_gains, update_gains_after_move
+
+
+def compute_cutsize(nets, partition):
+    return sum(
+        1 for cells in nets.values()
+        if (cells & partition['part_a']) and (cells & partition['part_b'])
+    )
+
 
 nets = {
     'n1': {'a', 'b'},
@@ -22,13 +32,11 @@ areas = {
     'e': 5
 }
 
-locked = set()
 
-ratio_factor, area_a, area_b = compute_ratio_factor(partition=partition, areas=areas)
+# el ratio factor no se mete
+ratio_factor, _, _ = compute_ratio_factor(partition=partition, areas=areas)
 
 optimal_area_a = compute_optimal_area_a(areas=areas, ratio_factor=ratio_factor)
-
-gains = compute_initial_gains(nets=nets, partition=partition)
 
 values = list(areas.values())
 
@@ -40,46 +48,78 @@ min_area_a = ratio_factor * area_v - area_max_v
 
 max_area_a = ratio_factor * area_v + area_max_v
 
+pass_num = 0
+
 while True:
 
-    # aqui se filtra los candidatos elegibles
-    unlocked_gains = {cell: gain for cell, gain in gains.items() if cell not in locked}
+    # aqui van los pases
 
-    # aqui se sortea
-    sorted_candidates = sorted(unlocked_gains.items(), key=lambda item: item[1], reverse=True)
+    pass_num += 1
 
-    selected_cell = None
-    selected_gain = None
+    locked = set()
 
-    # escoge la mayor que sea valida
-    for cell, gain in sorted_candidates:
+    gains = compute_initial_gains(nets=nets, partition=partition)
 
-        if cell in partition['part_a']:
-            new_area_a = area_a - areas[cell]
-        else:
-            new_area_a = area_a + areas[cell]
+    current_area_a = sum(areas[c] for c in partition['part_a'])
 
-        # este es el hipotetica area nueva de particion A
-        if min_area_a <= new_area_a <= max_area_a:
-            selected_cell = cell
-            selected_gain = gain
-            area_a = new_area_a
+    best_partition = copy.deepcopy(partition)
+    max_cumulative_gain = 0.0
+    cumulative_gain = 0.0
+
+    while len(locked) < len(areas):
+        # aqui se filtra los candidatos elegibles
+        unlocked_gains = {cell: gain for cell, gain in gains.items() if cell not in locked}
+
+        # aqui se sortea
+        sorted_candidates = sorted(unlocked_gains.items(), key=lambda item: item[1], reverse=True)
+
+        selected_cell = None
+        selected_gain = None
+
+        # este es lo mismo
+        for cell, gain in sorted_candidates:
+
+            if cell in partition['part_a']:
+                new_area_a = current_area_a - areas[cell]
+            else:
+                new_area_a = current_area_a + areas[cell]
+
+            # este es el hipotetica area nueva de particion A
+            if min_area_a <= new_area_a <= max_area_a:
+                # es la celula que se escogio
+                selected_cell = cell
+                selected_gain = gain
+                current_area_a = new_area_a
+                break
+
+        if selected_cell is None:
             break
-
-    if selected_cell is not None:
 
         gains = update_gains_after_move(selected_cell, nets=nets, partition=partition,
                                         gains=gains, locked=locked)
 
+        cumulative_gain += selected_gain
+
         print(f"Moved cell: '{selected_cell}' (Gain: {selected_gain})")
         print(f"New partition: {partition}")
-        print(f"New area_a: {area_a} (Bounds: [{min_area_a:.2f}, {max_area_a:.2f}])")
+        print(f"New area_a: {current_area_a} (Bounds: [{min_area_a:.2f}, {max_area_a:.2f}])")
         print(f"Updated gains: {gains}")
         print(f"Fixed Cells: {locked}")
 
+        if cumulative_gain > max_cumulative_gain:
+            max_cumulative_gain = cumulative_gain
+            best_partition = copy.deepcopy(partition)
+
+    # este es el mejor gain
+    print(best_partition)
+    print(max_cumulative_gain)
+
+    if max_cumulative_gain > 0.0:
+        partition = copy.deepcopy(best_partition)
     else:
-        print("no valid move satisfies the balance criterion.")
+        partition = copy.deepcopy(best_partition)
         break
 
 
-# esta perfecto
+print(partition)
+print(compute_cutsize(nets, partition))
