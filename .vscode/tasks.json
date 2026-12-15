@@ -6,10 +6,8 @@
       "type": "shell",
       "command": "./build.sh",
       "presentation": {
-        "reveal": "never",
-        "focus": false,
-        "panel": "shared",
-        "clear": true
+        "reveal": "always",
+        "focus": false
       },
       "group": {
         "kind": "build",

@@ -113,6 +113,7 @@ while True:
             max_cumulative_gain = cumulative_gain
             best_partition = {k: set(v) for k, v in partition.items()}
 
+    
     # End-of-pass rollback to best prefix of moves
     if max_cumulative_gain > 0:
         partition = {k: set(v) for k, v in best_partition.items()}

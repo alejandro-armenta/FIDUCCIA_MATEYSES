@@ -66,12 +66,30 @@ while True:
     max_cumulative_gain = 0.0
     cumulative_gain = 0.0
 
+    print("Pass num:", pass_num)
+
     while len(locked) < len(areas):
         # aqui se filtra los candidatos elegibles
         unlocked_gains = {cell: gain for cell, gain in gains.items() if cell not in locked}
 
+        def candidate_sorted_key(item):
+
+            # este es el primer diferenciador
+            cell, gain = item
+
+            # este es el segundo diferenciador
+            # si tu movieras esta celula como quedaria area_a despues del movimiento el que queda el mas cerca a 6 gana
+            if cell in partition['part_a']:
+                area_a = current_area_a - areas[cell]
+            else:
+                area_a = current_area_a + areas[cell]
+
+            area_diff = abs(area_a - optimal_area_a)
+
+            return (-gain, area_diff)
+
         # aqui se sortea
-        sorted_candidates = sorted(unlocked_gains.items(), key=lambda item: item[1], reverse=True)
+        sorted_candidates = sorted(unlocked_gains.items(), key=candidate_sorted_key)
 
         selected_cell = None
         selected_gain = None
@@ -100,19 +118,16 @@ while True:
 
         cumulative_gain += selected_gain
 
-        print(f"Moved cell: '{selected_cell}' (Gain: {selected_gain})")
-        print(f"New partition: {partition}")
-        print(f"New area_a: {current_area_a} (Bounds: [{min_area_a:.2f}, {max_area_a:.2f}])")
-        print(f"Updated gains: {gains}")
-        print(f"Fixed Cells: {locked}")
-
         if cumulative_gain > max_cumulative_gain:
+
+            print("max cumulative gain achieved")
+            # print(partition)
+
             max_cumulative_gain = cumulative_gain
             best_partition = copy.deepcopy(partition)
 
-    # este es el mejor gain
-    print(best_partition)
-    print(max_cumulative_gain)
+    print("Max cumulative gain:", max_cumulative_gain)
+    print("Best Partition:", best_partition)
 
     if max_cumulative_gain > 0.0:
         partition = copy.deepcopy(best_partition)
