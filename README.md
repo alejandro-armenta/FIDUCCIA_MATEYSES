@@ -67,3 +67,99 @@ the floorplan is modified to shorten critical interconnects
 
 tienes que rehacer el floorplan si no llega la senal a tiempo
 
+
+objective functions for floorplanning
+
+# global bounding box
+
+circuit performance yield and manufacturing cost
+
+se tiene que encontrar lo de adentro primero para que se cree la organizacion fija de los componentes y sea el mas chiquito area.
+
+y despues se saca el mas grande.
+
+empiezas de abajo hacia arriba.
+
+area minimization
+
+aspect ratio as close as to target value.
+
+a square chip is more desirable aspect ratio 1
+
+# total wirelength
+
+mas largo el cable mas <b> poder </b> necesitas para que pase la corriente por ahi. 
+
+por eso se achica.
+
+power minimization may also seek to shorten all routes.
+
+manufacturing cost makes all wires shorter.
+
+there may not be routing resources to complete all connections.
+
+tienes que minizar el largo de la ruta.
+
+<!-- son arboles -->
+
+connection matrix C
+
+minimum spanning tree
+
+the total 
+
+distance * number of cables = total distance
+
+
+minimum spanning tree cost of net net 
+
+Lmnst(net)
+
+steiner minimum tress in a weighted graph.
+
+Combination of Area and Total wirelength
+
+wirelength is optimized based on a constraint
+
+un constraint es diferente a una optimizacion
+
+si quieres lograr un chip mas rapido aqui esta el secreto.
+
+static timing analysis to identify interconnects that lie on critical paths.
+
+if timing is violated the floorplan is modified para que no se viole el tiempo.
+
+regla numero 1 de los chips, no se puede violar el tiempo. 
+
+# Terminology
+
+<b> rectangular dissection: </b> nonoverlapping rectangles
+
+<b> slicing floorplan: </b> is a rectangular dissection obtained by repeatedly dividing each rectangle recursively, starting with the entire chip area, into two smaller rectangles using an horizontal or vertical cutline.
+
+el chip la logica
+
+<b> slicing tree: </b> is an ordered binary treewith k leaves and k-1 internal nodes where each leave
+represents a block and each internal node represents an horizontal or vertical cutline. 
+every slicing flooplan can be represented by a slicing tree. 
+
+
+
+<!-- se utilizaba un arbol de  rojos y negros  -->
+<!-- un arbol de slicing  -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,7 +1,7 @@
 import copy
 
 from ratio_factor import compute_ratio_factor, compute_optimal_area_a
-from calculate_gains import compute_initial_gains, update_gains_after_move
+from partition.fm.calculate_gains import compute_initial_gains, update_gains_after_move
 
 
 def compute_cutsize(nets, partition):
@@ -11,25 +11,41 @@ def compute_cutsize(nets, partition):
     )
 
 
+# Real gate-level netlist derived from ISCAS'89 s27
+# Nodes include Primary Inputs (G0-G3), D Flip-Flops (DFF_0-DFF_2), and Logic Gates (G8-G17)
 nets = {
-    'n1': {'a', 'b'},
-    'n2': {'a', 'b', 'c'},
-    'n3': {'a', 'd'},
-    'n4': {'a', 'e'},
-    'n5': {'c', 'd'}
+    'n_G0':   {'G0', 'G14'},
+    'n_G1':   {'G1', 'G8', 'G17'},
+    'n_G2':   {'G2', 'G16'},
+    'n_G3':   {'G3', 'G15'},
+    'n_G5':   {'DFF_0', 'G12', 'G17'},
+    'n_G6':   {'DFF_1', 'G15'},
+    'n_G7':   {'DFF_2', 'G13'},
+    'n_G8':   {'G8', 'G11', 'G14'},
+    'n_G9':   {'G9', 'G11'},
+    'n_G10':  {'G10', 'DFF_0'},
+    'n_G11':  {'G11', 'DFF_1', 'G10'},
+    'n_G12':  {'G12', 'G9', 'G16'},
+    'n_G13':  {'G13', 'DFF_2', 'G9'},
+    'n_G14':  {'G14', 'G10'},
+    'n_G15':  {'G15', 'G12'},
+    'n_G16':  {'G16', 'G13'},
+    'n_G17':  {'G17', 'G8'}
 }
 
-partition = {
-    'part_a': {'a', 'b'},
-    'part_b': {'c', 'd', 'e'}
-}
-
+# Realistic standard-cell areas (DFFs are larger than simple inverters/2-input gates)
 areas = {
-    'a': 2,
-    'b': 4,
-    'c': 1,
-    'd': 4,
-    'e': 5
+    'G0': 1, 'G1': 1, 'G2': 1, 'G3': 1,
+    'DFF_0': 6, 'DFF_1': 6, 'DFF_2': 6,
+    'G8': 2, 'G9': 2, 'G10': 2, 'G11': 2,
+    'G12': 2, 'G13': 2, 'G14': 1, 'G15': 2,
+    'G16': 2, 'G17': 2
+}
+
+# Initial balanced partition (Total Area = 42; Area A = 21, Area B = 21)
+partition = {
+    'part_a': {'G0', 'G1', 'DFF_0', 'G8', 'G9', 'G10', 'G11', 'G14', 'G15', 'G16'},
+    'part_b': {'G2', 'G3', 'DFF_1', 'DFF_2', 'G12', 'G13', 'G17'}
 }
 
 
@@ -63,7 +79,9 @@ while True:
     current_area_a = sum(areas[c] for c in partition['part_a'])
 
     best_partition = copy.deepcopy(partition)
+
     best_area_diff = abs(current_area_a - optimal_area_a)
+
     max_cumulative_gain = 0.0
     cumulative_gain = 0.0
 
@@ -75,11 +93,8 @@ while True:
 
         def candidate_sorted_key(item):
 
-            # este es el primer diferenciador
             cell, gain = item
 
-            # este es el segundo diferenciador
-            # si tu movieras esta celula como quedaria area_a despues del movimiento el que queda el mas cerca a 6 gana
             if cell in partition['part_a']:
                 area_a = current_area_a - areas[cell]
             else:
@@ -118,25 +133,27 @@ while True:
                                         gains=gains, locked=locked)
 
         cumulative_gain += selected_gain
+
+        # esta va cambiando en cada step y best area diff se queda fijo
+
         current_area_diff = abs(current_area_a - optimal_area_a)
 
-        # actualiza si hay mayor ganancia acumulada, o empate positivo con mejor balance de area
-        if (cumulative_gain > max_cumulative_gain or
-                (cumulative_gain == max_cumulative_gain and max_cumulative_gain > 0.0 and current_area_diff < best_area_diff)):
+        # en dado caso que sean iguales hay un diferenciador de differencia de areas
+        if cumulative_gain > max_cumulative_gain or (cumulative_gain == max_cumulative_gain and max_cumulative_gain > 0.0 and current_area_diff < best_area_diff):
 
             print("max cumulative gain achieved")
 
             max_cumulative_gain = cumulative_gain
+
             best_area_diff = current_area_diff
+
             best_partition = copy.deepcopy(partition)
 
-    print("Max cumulative gain:", max_cumulative_gain)
-    print("Best Partition:", best_partition)
-
     partition = copy.deepcopy(best_partition)
+
+    print("Max cumulative gain:", max_cumulative_gain)
+    print("Partition:", partition)
+    print("Cut Size:", compute_cutsize(nets, partition))
+
     if max_cumulative_gain <= 0.0:
         break
-
-
-print(partition)
-print(compute_cutsize(nets, partition))

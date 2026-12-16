@@ -1,4 +1,4 @@
-from tree import tree, cluster_set
+from partition.fm.tree import tree, cluster_set
 import numpy as np
 import pandas as pd
 

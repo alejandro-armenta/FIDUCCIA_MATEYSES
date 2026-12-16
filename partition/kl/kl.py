@@ -1,4 +1,4 @@
-from functions_kl import *
+from partition.kl.functions_kl import *
 
 sample_graph = {
     "a": {"b": 1, "e": 1, "f": 1},
