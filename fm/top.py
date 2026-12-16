@@ -63,6 +63,9 @@ while True:
     current_area_a = sum(areas[c] for c in partition['part_a'])
 
     best_partition = copy.deepcopy(partition)
+
+    best_area_diff = abs(current_area_a - optimal_area_a)
+
     max_cumulative_gain = 0.0
     cumulative_gain = 0.0
 
@@ -74,11 +77,8 @@ while True:
 
         def candidate_sorted_key(item):
 
-            # este es el primer diferenciador
             cell, gain = item
 
-            # este es el segundo diferenciador
-            # si tu movieras esta celula como quedaria area_a despues del movimiento el que queda el mas cerca a 6 gana
             if cell in partition['part_a']:
                 area_a = current_area_a - areas[cell]
             else:
@@ -118,23 +118,26 @@ while True:
 
         cumulative_gain += selected_gain
 
-        if cumulative_gain > max_cumulative_gain:
+        # esta va cambiando en cada step y best area diff se queda fijo
+
+        current_area_diff = abs(current_area_a - optimal_area_a)
+
+        # en dado caso que sean iguales hay un diferenciador de differencia de areas
+        if cumulative_gain > max_cumulative_gain or (cumulative_gain == max_cumulative_gain and max_cumulative_gain > 0.0 and current_area_diff < best_area_diff):
 
             print("max cumulative gain achieved")
-            # print(partition)
 
             max_cumulative_gain = cumulative_gain
+
+            best_area_diff = current_area_diff
+
             best_partition = copy.deepcopy(partition)
 
+    partition = copy.deepcopy(best_partition)
+
     print("Max cumulative gain:", max_cumulative_gain)
-    print("Best Partition:", best_partition)
+    print("Partition:", partition)
+    print("Cut Size:", compute_cutsize(nets, partition))
 
-    if max_cumulative_gain > 0.0:
-        partition = copy.deepcopy(best_partition)
-    else:
-        partition = copy.deepcopy(best_partition)
+    if max_cumulative_gain <= 0.0:
         break
-
-
-print(partition)
-print(compute_cutsize(nets, partition))
