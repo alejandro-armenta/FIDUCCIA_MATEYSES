@@ -204,4 +204,25 @@ S+ a b  S_ b a above
 
     floor plan   ->   constraint graph pair   ->     sequence pair
 
+                    t
+
+                    ^
+                    |
+         
+         create nodes a b c d e 
+
+                    ^
+                    |
+
+                    s    
+
+
+
+        s   ->  create nodes a b c d e    ->  t 
+
+
+add a directed edge if mi is below mj
+
+si importan las posiciones
+
 
