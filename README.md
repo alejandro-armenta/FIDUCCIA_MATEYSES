@@ -137,29 +137,71 @@ regla numero 1 de los chips, no se puede violar el tiempo.
 
 <b> slicing floorplan: </b> is a rectangular dissection obtained by repeatedly dividing each rectangle recursively, starting with the entire chip area, into two smaller rectangles using an horizontal or vertical cutline.
 
-el chip la logica
+<!-- el chip la logica -->
 
 <b> slicing tree: </b> is an ordered binary treewith k leaves and k-1 internal nodes where each leave
 represents a block and each internal node represents an horizontal or vertical cutline. 
-every slicing flooplan can be represented by a slicing tree. 
-
-
+every slicing flooplan can be represented by a slicing tree. another characteristic is has two children 
+whose left right order determines the location of the blocks relative to the cutline.
 
 <!-- se utilizaba un arbol de  rojos y negros  -->
 <!-- un arbol de slicing  -->
 
+# non slicing floor plan 
+
+![ale](nonslicing.png)
+
+# slicing floor plan
+
+![ale](tree.png)
+
+# hierarchical floorplan 
+
+can have wheels
+
+![ale](wheel.png)
+
+# order 
+
+number of childs
+
+# constraint graph pair
+
+is a floorplan representation that consists o two directed graphs
+
+- vertical constraint graph 
+
+- horizontal constraint graph
+
+floorplan
+
+son productos del floorplan
+
+- horizontal constraint graph dirigido
+
+- vertical constraint graph 
+
+node weights represent the heights of the corresponding blocks.
+
+es que conexiones hay de forma vertical
+
+es que conexiones hay de forma horizontal
+
+the longest path in vcg is the minimum heihgt 
+
+the longest pathis the minimum width.
+
+
+# sequence pair 
+
+block permutations.
+
+s+ a b  S_ a b left
+
+S+ a b  S_ b a above
 
 
 
-
-
-
-
-
-
-
-
-
-
+    floor plan   ->   constraint graph pair   ->     sequence pair
 
 
