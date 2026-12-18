@@ -7,4 +7,4 @@ conda activate base
 rm -rf build
 mkdir -p build
 cd build
-python ../floorplan.py
+python ../top.py

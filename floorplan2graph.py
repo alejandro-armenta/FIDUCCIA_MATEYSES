@@ -1,7 +1,5 @@
-from draw import plot_floorplan_and_graphs
 from collections import deque
-import os
-os.environ["QT_QPA_PLATFORM"] = "xcb"
+import heapq
 
 
 def remove_transitive_edges(adj):
@@ -38,7 +36,6 @@ def build_constraint_graphs(blocks):
     for n in blocks:
         hcg['s'].add(n)
         hcg[n].add('t')
-
         vcg['s'].add(n)
         vcg[n].add('t')
 
@@ -47,30 +44,91 @@ def build_constraint_graphs(blocks):
             if a == b:
                 continue
 
-            # Check if blocks overlap along the perpendicular axis
-            y_overlap = max(y1_a, y1_b) < min(y2_a, y2_b)
-            x_overlap = max(x1_a, x1_b) < min(x2_a, x2_b)
+            y_overlap = ((y2_a - y1_b) > 0) and ((y1_a - y2_b) < 0)
+            x_overlap = ((x2_a - x1_b) > 0) and ((x1_a - x2_b) < 0)
 
-            # HCG: 'a' is left of 'b' AND they overlap vertically
             if x2_a <= x1_b and y_overlap:
                 hcg[a].add(b)
 
-            # VCG: 'a' is below 'b' AND they overlap horizontally
             if y2_a <= y1_b and x_overlap:
                 vcg[a].add(b)
 
     reduced_hcg = remove_transitive_edges(hcg)
     reduced_vcg = remove_transitive_edges(vcg)
 
-    plot_floorplan_and_graphs(blocks, reduced_hcg, reduced_vcg)
+    return reduced_hcg, reduced_vcg
 
 
-floorplan = {
-    'a': (0, 2, 2, 3),
-    'b': (2, 2, 3, 3),
-    'c': (0, 0, 1, 2),
-    'd': (1, 0, 2, 2),
-    'e': (2, 0, 3, 2)
-}
+def topological_sort(adj):
+    """Returns a deterministic topological ordering of a DAG using a min-heap."""
+    in_degree = {u: 0 for u in adj}
+    for u in adj:
+        for v in adj[u]:
+            in_degree[v] += 1
 
-build_constraint_graphs(floorplan)
+    # Use a min-heap so ties are broken alphabetically
+    heap = [u for u, deg in in_degree.items() if deg == 0]
+    heapq.heapify(heap)
+
+    order = []
+    while heap:
+        u = heapq.heappop(heap)
+        order.append(u)
+        for v in adj[u]:
+            in_degree[v] -= 1
+            if in_degree[v] == 0:
+                heapq.heappush(heap, v)
+
+    if len(order) != len(adj):
+        raise ValueError('Cycle detected: constraint graphs are inconsistent.')
+
+    return order
+
+
+def graphs_to_sequence_pair(hcg, vcg):
+    """
+      Converts reduced HCG and VCG dictionaries into a Sequence Pair (S_plus, S_minus).
+      Ignores boundary nodes 's' and 't'.
+      """
+    blocks = [n for n in hcg if n not in ('s', 't')]
+
+    graph_plus = {b: set() for b in blocks}
+    graph_minus = {b: set() for b in blocks}
+
+    # 1. HCG edges (u is left of v): u comes before v in BOTH S+ and S-
+    for u in blocks:
+        for v in hcg[u]:
+            if v in ('s', 't'):
+                continue
+            graph_plus[u].add(v)
+            graph_minus[u].add(v)
+
+    # 2. VCG edges (u is below v): v comes before u in S+, u comes before v in S-
+    for u in blocks:
+        for v in vcg[u]:
+            if v in ('s', 't'):
+                continue
+            graph_plus[v].add(u)  # Reversed for S+
+            graph_minus[u].add(v)  # Same direction for S-
+
+    s_plus = topological_sort(graph_plus)
+    s_minus = topological_sort(graph_minus)
+
+    return s_plus, s_minus
+
+
+if __name__ == '__main__':
+
+    floorplan = {
+        'a': (0, 2, 2, 3),
+        'b': (2, 2.2, 3, 3),
+        'c': (0, 0, 1, 2),
+        'd': (1, 0, 2, 2),
+        'e': (2, 0, 3, 2.2),
+    }
+
+    reduced_hcg, reduced_vcg = build_constraint_graphs(floorplan)
+    s_plus, s_minus = graphs_to_sequence_pair(reduced_hcg, reduced_vcg)
+
+    print('S+:', f"<{''.join(s_plus)}>")
+    print('S-:', f"<{''.join(s_minus)}>")

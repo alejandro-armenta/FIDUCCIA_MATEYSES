@@ -225,4 +225,16 @@ add a directed edge if mi is below mj
 
 si importan las posiciones
 
+# floorplan to sequence pair
+
+te esta diciendo posiciones de los bloques relativos a otros bloques 
+
+solo se generan dos listas s+ y s_
+
+by reading the relative spatial constraints from vcg and hcg
+
+
+
+
+
 
