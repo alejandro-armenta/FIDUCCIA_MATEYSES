@@ -234,6 +234,19 @@ solo se generan dos listas s+ y s_
 by reading the relative spatial constraints from vcg and hcg
 
 
+# sequence pair to floorplan
+
+the origin denotes the starting location at which the first block should be placed.
+
+packing direction is left and down.
+
+finding the x coordinates of each block = lcs(S+ , S_)
+finding the y coordinates of each block = lcs(S+R, S_)
+
+
+
+
+
 
 
 

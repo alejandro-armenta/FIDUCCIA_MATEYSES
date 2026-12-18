@@ -7,7 +7,8 @@
       "command": "./build.sh",
       "presentation": {
         "reveal": "always",
-        "focus": false
+        "focus": false,
+        "clear": true
       },
       "group": {
         "kind": "build",

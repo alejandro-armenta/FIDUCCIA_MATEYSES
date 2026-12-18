@@ -1,19 +1,17 @@
-from floorplan import build_constraint_graphs
+from sequence2floorplan_ import pack_sequence_pairs
 
-from draw import plot_floorplan_and_graphs
+s_plus = ['a', 'c', 'd', 'b', 'e']
+s_minus = ['c', 'd', 'a', 'e', 'b']
 
-from sequence import graphs_to_sequence_pair
+# print(s_plus)
+# print(s_minus)
 
-floorplan = {
-    'a': (0, 2, 2, 3),
-    'b': (2, 2.2, 3, 3),
-    'c': (0, 0, 1, 2),
-    'd': (1, 0, 2, 2),
-    'e': (2, 0, 3, 2.2)
+dimensions = {
+    'a': (8, 4),
+    'b': (4, 3),
+    'c': (4, 5),
+    'd': (4, 5),
+    'e': (4, 6)
 }
 
-reduced_hcg, reduced_vcg = build_constraint_graphs(floorplan)
-
-plot_floorplan_and_graphs(floorplan, reduced_hcg, reduced_vcg)
-
-graphs_to_sequence_pair(reduced_hcg, reduced_vcg)
+packed_blocks, width, height = pack_sequence_pairs(s_plus, s_minus, dimensions)

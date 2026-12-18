@@ -5,7 +5,7 @@
 		}
 	],
 	"settings": {
-		"editor.fontSize": 15,
+		"editor.fontSize": 14,
 		"workbench.editor.limit.enabled": true,
 		"workbench.editor.limit.perEditorGroup": true,
 		"workbench.editor.limit.value": 1,

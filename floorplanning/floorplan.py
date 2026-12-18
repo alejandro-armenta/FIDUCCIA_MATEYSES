@@ -1,4 +1,4 @@
-from draw import plot_floorplan_and_graphs
+from floorplanning.draw import plot_floorplan_and_graphs
 from collections import deque
 import matplotlib.patches as patches
 
